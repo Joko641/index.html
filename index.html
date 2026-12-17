@@ -43,7 +43,7 @@
         };
     </script>
 
-    <!-- Manifeste PWA dynamique (sans service worker bloquant) -->
+    <!-- Manifeste PWA dynamique & Service Worker sécurisé -->
     <script>
         (function () {
             function renderOndesPngDataUrl(size) {
@@ -148,7 +148,7 @@
                     navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
                 }
             } catch (e) {
-                // Ignorer si les Blob URL sont restreints
+                // Ignorer si l'environnement restreint les Blob URL
             }
         })();
     </script>
@@ -195,29 +195,6 @@
             .adaptive-container {
                 max-width: 84rem;
             }
-        }
-        })();
-    </script>
-
-    <style>
-        html, body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #F5F6F8;
-            color: #111827;
-            min-height: 100dvh;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-        html.dark body {
-            background-color: #09090B;
-            color: #F4F4F5;
-        }
-
-        .safe-header {
-            padding-top: env(safe-area-inset-top, 0px);
-        }
-        .safe-main {
-            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -393,11 +370,14 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="install-app-btn" type="button" class="hidden items-center gap-1.5 py-1.5 px-3 rounded-full bg-[#0071E3] hover:bg-[#0066CC] active:scale-95 text-white text-xs font-semibold shadow-sm transition">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/>
+                <!-- Bouton d'installation avec icône grille/fenêtre + "+" (style Edge) -->
+                <button id="install-app-btn" type="button" title="Installer l'application" aria-label="Installer l'application" class="inline-flex items-center justify-center p-2.5 rounded-full text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="4" width="7" height="7" rx="1.5"/>
+                        <rect x="4" y="13" width="7" height="7" rx="1.5"/>
+                        <rect x="13" y="13" width="7" height="7" rx="1.5"/>
+                        <path d="M16.5 4v7M13 7.5h7"/>
                     </svg>
-                    <span>Installer</span>
                 </button>
 
                 <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0">
@@ -711,7 +691,7 @@
                 clearTimeout(toastTimer);
                 toastTimer = setTimeout(function () {
                     el.classList.add('hidden');
-                }, 2200);
+                }, 2400);
             }
 
             function copyFromElement(targetId) {
@@ -1130,45 +1110,45 @@
                 var installBtn = document.getElementById('install-app-btn');
                 var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
-                function hideInstallButton() {
-                    if (installBtn) {
-                        installBtn.classList.add('hidden');
-                        installBtn.classList.remove('inline-flex');
-                    }
-                }
-
-                function showInstallButton() {
-                    if (installBtn && !isStandalone) {
-                        installBtn.classList.remove('hidden');
-                        installBtn.classList.add('inline-flex');
-                    }
+                if (isStandalone && installBtn) {
+                    installBtn.classList.add('hidden');
                 }
 
                 window.addEventListener('beforeinstallprompt', function (e) {
                     e.preventDefault();
                     state.deferredInstallPrompt = e;
-                    showInstallButton();
+                    if (installBtn && !isStandalone) {
+                        installBtn.classList.remove('hidden');
+                    }
                 });
 
                 window.addEventListener('appinstalled', function () {
                     state.deferredInstallPrompt = null;
                     isStandalone = true;
-                    hideInstallButton();
+                    if (installBtn) installBtn.classList.add('hidden');
                     showToast('Ondes installée');
                 });
 
                 if (installBtn) {
                     installBtn.addEventListener('click', function () {
-                        if (!state.deferredInstallPrompt) return;
-                        var promptEvent = state.deferredInstallPrompt;
-                        promptEvent.prompt();
-                        promptEvent.userChoice.then(function () {
-                            state.deferredInstallPrompt = null;
-                            hideInstallButton();
-                        }).catch(function () {
-                            state.deferredInstallPrompt = null;
-                            hideInstallButton();
-                        });
+                        if (state.deferredInstallPrompt) {
+                            var promptEvent = state.deferredInstallPrompt;
+                            promptEvent.prompt();
+                            promptEvent.userChoice.then(function () {
+                                state.deferredInstallPrompt = null;
+                            }).catch(function () {
+                                state.deferredInstallPrompt = null;
+                            });
+                            return;
+                        }
+                        var ua = navigator.userAgent || '';
+                        if (/iPhone|iPad|iPod/i.test(ua)) {
+                            showToast('Partager > Sur l\'écran d\'accueil pour ajouter Ondes');
+                        } else if (/Android/i.test(ua)) {
+                            showToast('Menu du navigateur > Installer / Ajouter à l\'écran d\'accueil');
+                        } else {
+                            showToast('Dans Edge : menu … > Applications > Installer ce site');
+                        }
                     });
                 }
 
