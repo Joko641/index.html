@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Ondes — Traduction en direct</title>
+
+    <!-- Meta tags PWA invisibles (aucun bouton de téléchargement dans l'interface) -->
+    <meta name="theme-color" content="#F5F6F8" id="meta-theme-color">
+    <meta name="description" content="Application de traduction en direct ultra-épurée : écran, caméra, capture d'écran et texte écrit.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Ondes">
+
+    <!-- Favicon & Apple Touch Icon SVG intégrés en data-URI -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230071E3'/%3E%3Cpath d='M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%230071E3'/%3E%3Cpath d='M46 92c0-24.3 19.7-44 44-44s44 19.7 44 44' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M64 92c0-14.36 11.64-26 26-26s26 11.64 26 26' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='112' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
+
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    },
+                    colors: {
+                        accent: '#0071E3'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Manifeste PWA dynamique & Service Worker silencieux -->
+    <script>
+        (function () {
+            try {
+                var iconSvg = 'data:image/svg+xml,' + encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+                    '<rect width="192" height="192" rx="44" fill="#0071E3"/>' +
+                    '<path d="M52 98c0-24.3 19.7-44 44-44s44 19.7 44 44" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity="0.45"/>' +
+                    '<path d="M70 98c0-14.36 11.64-26 26-26s26 11.64 26 26" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>' +
+                    '<circle cx="96" cy="118" r="13" fill="#fff"/>' +
+                    '</svg>'
+                );
+                var manifest = {
+                    name: 'Ondes — Traduction en direct',
+                    short_name: 'Ondes',
+                    description: 'Traduction en direct : écran, caméra, capture d\'écran et texte écrit.',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#F5F6F8',
+                    theme_color: '#0071E3',
+                    icons: [
+                        { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                var manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                var manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                    var swCode = [
+                        'self.addEventListener("install", function() { self.skipWaiting(); });',
+                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });',
+                        'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request)); });'
+                    ].join('\n');
+                    var swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+                }
+            } catch (e) {
+                // Silencieux si l'environnement restreint les Blob URL
+            }
+        })();
+    </script>
+
+    <style>
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F5F6F8;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html.dark body {
+            background-color: #09090B;
+            color: #F4F4F5;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* =========================================================
+           PILULES "LIQUID GLASS" ULTRA-VISQUEUSES & ÉLASTIQUES
+           ========================================================= */
+        .liquid-track {
+            position: relative;
+            overflow: hidden;
+            background: rgba(226, 232, 240, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow:
+                inset 0 2px 6px rgba(15, 23, 42, 0.09),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(24px) saturate(175%);
+            -webkit-backdrop-filter: blur(24px) saturate(175%);
+        }
+        .dark .liquid-track {
+            background: rgba(24, 24, 28, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                inset 0 2px 7px rgba(0, 0, 0, 0.72),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+        }
+
+        /* Halo liquide qui suit le pointeur sur ordinateur */
+        .liquid-track::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.22s ease;
+            background: radial-gradient(
+                160px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(255, 255, 255, 0.68),
+                rgba(0, 113, 227, 0.08) 45%,
+                transparent 72%
+            );
+            z-index: 1;
+        }
+        .dark .liquid-track::before {
+            background: radial-gradient(
+                160px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(255, 255, 255, 0.18),
+                rgba(41, 151, 255, 0.12) 45%,
+                transparent 72%
+            );
+        }
+        .liquid-track:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes meniscusPulse {
+            0%, 100% { border-radius: 9999px; }
+            50% { border-radius: 28px 22px 28px 22px / 22px 26px 22px 26px; }
+        }
+
+        /* Goutte / pilule liquide : glissement allongé (~620ms) + rebond organique bien visible */
+        .liquid-pill {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 2;
+            transform-origin: center center;
+            will-change: transform, width, border-radius;
+            animation: meniscusPulse 3.4s ease-in-out infinite;
+            transition:
+                transform 0.64s cubic-bezier(0.22, 1.38, 0.32, 1.04),
+                width 0.58s cubic-bezier(0.22, 1.32, 0.36, 1.02),
+                border-radius 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+            background: linear-gradient(
+                168deg,
+                rgba(255, 255, 255, 0.99) 0%,
+                rgba(241, 246, 255, 0.88) 52%,
+                rgba(255, 255, 255, 0.97) 100%
+            );
+            box-shadow:
+                0 8px 22px -4px rgba(15, 23, 42, 0.2),
+                0 2px 6px rgba(0, 113, 227, 0.08),
+                inset 0 2px 1.5px rgba(255, 255, 255, 1),
+                inset 0 -2px 4px rgba(15, 23, 42, 0.08);
+        }
+        .liquid-pill.is-stretching {
+            border-radius: 999px 44% 44% 999px / 60% 999px 999px 60%;
+        }
+
+        /* Goutte / pilule liquide : transition vive (~240ms) + rebond organique */
+        .liquid-pill {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 2;
+            transform-origin: center center;
+            will-change: transform, width, border-radius;
+            animation: meniscusPulse 2.8s ease-in-out infinite;
+            transition:
+                transform 0.24s cubic-bezier(0.2, 1.55, 0.32, 1.08),
+                width 0.22s cubic-bezier(0.2, 1.48, 0.34, 1.05),
+                border-radius 0.22s ease;
+            background: linear-gradient(
+                168deg,
+                rgba(255, 255, 255, 0.99) 0%,
+                rgba(241, 246, 255, 0.88) 52%,
+                rgba(255, 255, 255, 0.97) 100%
+            );
+            box-shadow:
+                0 8px 22px -4px rgba(15, 23, 42, 0.2),
+                0 2px 6px rgba(0, 113, 227, 0.08),
+                inset 0 2px 1.5px rgba(255, 255, 255, 1),
+                inset 0 -2px 4px rgba(15, 23, 42, 0.08);
+        }
+        .liquid-pill.is-stretching {
+            border-radius: 999px 42% 42% 999px / 58% 999px 999px 58%;
+        }
+        .liquid-pill::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 10%;
+            right: 10%;
+            height: 44%;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+            pointer-events: none;
+        }
+        .dark .liquid-pill {
+            background: linear-gradient(
+                168deg,
+                rgba(82, 82, 94, 0.96) 0%,
+                rgba(50, 50, 60, 0.93) 58%,
+                rgba(68, 68, 80, 0.96) 100%
+            );
+            box-shadow:
+                0 8px 24px -4px rgba(0, 0, 0, 0.78),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.32),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .dark .liquid-pill::after {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0));
+        }
+
+        /* Variante accent bleu liquide */
+        .liquid-pill-accent {
+            background: linear-gradient(160deg, #248EFF 0%, #0071E3 55%, #0055B3 100%);
+            box-shadow:
+                0 10px 24px -5px rgba(0, 113, 227, 0.56),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+                inset 0 -2px 4px rgba(0, 42, 105, 0.4);
+        }
+        .liquid-pill-accent::after {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0));
+        }
+        .dark .liquid-pill-accent {
+            background: linear-gradient(160deg, #389EFF 0%, #0A84FF 55%, #0062C4 100%);
+            box-shadow:
+                0 10px 26px -5px rgba(10, 132, 255, 0.66),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+                inset 0 -2px 4px rgba(0, 42, 105, 0.5);
+        }
+
+        .pill-btn {
+            position: relative;
+            z-index: 10;
+            user-select: none;
+            transition: color 0.18s ease, transform 0.18s cubic-bezier(0.2, 1.55, 0.32, 1);
+        }
+        .pill-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Animations de panneaux et loader */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel-enter {
+            animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes toastPop {
+            from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .toast-pop {
+            animation: toastPop 0.22s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col transition-colors duration-200">
+                <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">Ondes</span>
+            </div>
+
+            <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition">
+                <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+                <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- 1. Navigation principale : 3 modes en pilules Liquid Glass -->
+        <div class="flex justify-center">
+            <div class="overflow-x-auto no-scrollbar max-w-full">
+                <div id="mode-track" role="tablist" aria-label="Mode de traduction" class="liquid-track inline-grid grid-cols-3 p-1 rounded-full min-w-[320px] sm:min-w-[440px]">
+                    <div id="mode-pill" class="liquid-pill"></div>
+                    <button type="button" role="tab" data-mode="live" class="mode-btn pill-btn py-2.5 px-3 sm:px-5 text-xs sm:text-sm font-semibold rounded-full text-slate-900 dark:text-white whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>
+                        <span>Écran direct</span>
+                    </button>
+                    <button type="button" role="tab" data-mode="image" class="mode-btn pill-btn py-2.5 px-3 sm:px-5 text-xs sm:text-sm font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/></svg>
+                        <span>Image / Capture</span>
+                    </button>
+                    <button type="button" role="tab" data-mode="text" class="mode-btn pill-btn py-2.5 px-3 sm:px-5 text-xs sm:text-sm font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
+                        <span>Écrit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Sélection des langues en pilules Liquid Glass + Inversion -->
+        <section class="flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-3">
+            <!-- Langue source -->
+            <div class="overflow-x-auto no-scrollbar flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0 pl-1">De</span>
+                    <div id="src-track" role="tablist" aria-label="Langue source" class="liquid-track inline-flex items-center p-1 rounded-full min-w-max">
+                        <div id="src-pill" class="liquid-pill"></div>
+                        <button type="button" data-lang="Détection auto" class="src-btn pill-btn py-1.5 px-3 text-xs font-semibold rounded-full text-slate-900 dark:text-white whitespace-nowrap">Détection auto</button>
+                        <button type="button" data-lang="Français" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Français</button>
+                        <button type="button" data-lang="Anglais" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Anglais</button>
+                        <button type="button" data-lang="Espagnol" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Espagnol</button>
+                        <button type="button" data-lang="Allemand" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Allemand</button>
+                        <button type="button" data-lang="Italien" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Italien</button>
+                        <button type="button" data-lang="Japonais" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Japonais</button>
+                        <button type="button" data-lang="Arabe" class="src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Arabe</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bouton d'inversion des langues -->
+            <div class="flex justify-center shrink-0">
+                <button id="swap-langs-btn" type="button" title="Inverser les langues" aria-label="Inverser les langues" class="p-2.5 rounded-full bg-white dark:bg-[#18181C] border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 shadow-sm hover:text-[#0071E3] hover:border-[#0071E3]/40 active:scale-90 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Langue cible -->
+            <div class="overflow-x-auto no-scrollbar flex-1 min-w-0">
+                <div class="flex items-center gap-2 lg:justify-end">
+                    <span class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">Vers</span>
+                    <div id="tgt-track" role="tablist" aria-label="Langue cible" class="liquid-track inline-flex items-center p-1 rounded-full min-w-max">
+                        <div id="tgt-pill" class="liquid-pill liquid-pill-accent"></div>
+                        <button type="button" data-lang="Français" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-semibold rounded-full text-white whitespace-nowrap">Français</button>
+                        <button type="button" data-lang="Anglais" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Anglais</button>
+                        <button type="button" data-lang="Espagnol" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Espagnol</button>
+                        <button type="button" data-lang="Allemand" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Allemand</button>
+                        <button type="button" data-lang="Italien" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Italien</button>
+                        <button type="button" data-lang="Japonais" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Japonais</button>
+                        <button type="button" data-lang="Arabe" class="tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap">Arabe</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MODE 1 : ÉCRAN DIRECT + PICTURE-IN-PICTURE + ARRIÈRE-PLAN
+             ========================================================= -->
+        <section id="panel-live" class="panel-enter grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Flux vidéo -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+                <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
+                    <video id="live-video" autoplay playsinline muted class="w-full h-full object-contain hidden"></video>
+                    <canvas id="live-canvas" class="hidden"></canvas>
+                    <!-- Canvas dédié au flux Picture-in-Picture avec bande de traduction -->
+                    <canvas id="pip-canvas" width="640" height="360" class="hidden"></canvas>
+                    <video id="pip-video" autoplay playsinline muted class="hidden"></video>
+
+                    <div id="live-placeholder" class="text-center px-6 py-8">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                                <path stroke-linecap="round" d="M8 21h8m-4-4v4"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-white">Partagez votre écran en direct</p>
+                        <p class="text-xs text-slate-400 mt-1">Ouvre automatiquement une fenêtre flottante Picture-in-Picture sur PC, et reste actif en arrière-plan sur mobile/tablette.</p>
+                    </div>
+
+                    <div id="live-badge" class="hidden absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="live-badge-text">En direct</span>
+                    </div>
+                </div>
+
+                <!-- Contrôles du flux -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="btn-share-screen" type="button" class="flex-1 min-w-[155px] py-2.5 px-4 rounded-2xl bg-[#0071E3] hover:bg-[#0066CC] text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>
+                        Partager l'écran
+                    </button>
+                    <button id="btn-pip-toggle" type="button" disabled class="py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-900 dark:text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5" title="Ouvrir ou fermer la fenêtre Picture-in-Picture">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1.5" fill="currentColor" class="opacity-30"/></svg>
+                        <span>Fenêtre PiP</span>
+                    </button>
+                    <button id="btn-start-camera" type="button" class="py-2.5 px-3.5 rounded-2xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-900 dark:text-white text-sm font-semibold transition flex items-center justify-center gap-1.5" title="Utiliser la caméra">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-2h6l2 2h4v12H3V7z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        <span class="sm:hidden">Caméra</span>
+                    </button>
+                    <button id="btn-stop-live" type="button" class="hidden py-2.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-sm font-semibold hover:bg-rose-100 dark:hover:bg-rose-500/25 transition">
+                        Arrêter
+                    </button>
+                </div>
+
+                <!-- Action traduire + Auto périodique -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/5 dark:border-white/5">
+                    <button id="btn-translate-live" type="button" disabled class="py-2.5 px-5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition">
+                        Traduire maintenant
+                    </button>
+
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+                        <input id="toggle-auto-live" type="checkbox" class="sr-only peer">
+                        <span class="relative w-10 h-6 bg-slate-200 dark:bg-white/15 rounded-full peer-checked:bg-[#0071E3] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-5 after:h-5 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></span>
+                        Auto-traduction (5s)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Résultat traduction en direct -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between min-h-[260px]">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Traduction</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-speak-target="live-output" class="speak-btn p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 transition" title="Écouter" aria-label="Écouter">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                        </button>
+                        <button type="button" data-copy-target="live-output" class="copy-btn p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 transition" title="Copier" aria-label="Copier">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="live-status" class="hidden text-xs font-medium text-[#0071E3] dark:text-[#2997FF] mb-2 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                    Analyse et traduction en cours…
+                </div>
+                <div id="live-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto max-h-[380px]">
+                    <span class="text-slate-400 dark:text-slate-500 text-sm">La traduction du texte visible à l'écran apparaîtra ici.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MODE 2 : IMAGE / CAPTURE (Glisser-déposer + Import + Ctrl+V)
+             ========================================================= -->
+        <section id="panel-image" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Zone d'import / glisser-déposer / collage -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col gap-4">
+                <div id="drop-zone" class="relative flex-1 min-h-[260px] rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/15 hover:border-[#0071E3] dark:hover:border-[#2997FF] transition flex flex-col items-center justify-center text-center p-6 cursor-pointer overflow-hidden bg-slate-50/70 dark:bg-white/[0.02]">
+                    <input id="image-input" type="file" accept="image/*" class="hidden">
+
+                    <div id="drop-placeholder" class="space-y-2">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0071E3]/10 text-[#0071E3] dark:text-[#60A5FA] flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-white">Glissez une image ici ou cliquez pour importer</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Vous pouvez aussi coller une capture avec <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 font-semibold text-slate-700 dark:text-slate-200">Ctrl+V</kbd></p>
+                    </div>
+
+                    <img id="image-preview" alt="Aperçu de l'image" class="hidden max-h-[340px] w-auto rounded-xl object-contain">
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <button id="btn-pick-image" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-[#0071E3] hover:bg-[#0066CC] text-white text-sm font-semibold transition">
+                        Importer une image
+                    </button>
+                    <button id="btn-retranslate-image" type="button" class="hidden py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-900 dark:text-white text-sm font-semibold transition">
+                        Retraduire
+                    </button>
+                    <button id="btn-clear-image" type="button" class="hidden py-2.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-sm font-semibold hover:bg-rose-100 dark:hover:bg-rose-500/25 transition">
+                        Effacer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Traduction de l'image -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between min-h-[260px]">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Traduction de l'image</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-speak-target="image-output" class="speak-btn p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 transition" title="Écouter" aria-label="Écouter">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                        </button>
+                        <button type="button" data-copy-target="image-output" class="copy-btn p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 transition" title="Copier" aria-label="Copier">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="image-status" class="hidden text-xs font-medium text-[#0071E3] dark:text-[#2997FF] mb-2 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                    Extraction et traduction du texte…
+                </div>
+                <div id="image-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto max-h-[380px]">
+                    <span class="text-slate-400 dark:text-slate-500 text-sm">Importez ou collez une capture d'écran pour obtenir sa traduction instantanée.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MODE 3 : TEXTE ÉCRIT (Debounce fluide + Copie + Lecture vocale)
+             ========================================================= -->
+        <section id="panel-text" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Texte source -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col min-h-[260px]">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Texte à traduire</h2>
+                    <button id="btn-clear-text" type="button" class="text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition hidden">Effacer</button>
+                </div>
+                <textarea id="text-input" rows="7" placeholder="Saisissez ou collez votre texte ici…" class="flex-1 w-full bg-transparent resize-none text-base sm:text-lg leading-relaxed text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"></textarea>
+                <div class="flex items-center justify-between pt-3 border-t border-black/5 dark:border-white/5 text-xs text-slate-400">
+                    <span id="char-count">0 caractère</span>
+                    <button id="btn-speak-src" type="button" class="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition" title="Écouter la source" aria-label="Écouter la source">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Traduction écrite -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between min-h-[260px]">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Traduction</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-speak-target="text-output" class="speak-btn p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 transition" title="Écouter" aria-label="Écouter">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                        </button>
+                        <button type="button" data-copy-target="text-output" class="copy-btn p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 transition" title="Copier" aria-label="Copier">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="text-status" class="hidden text-xs font-medium text-[#0071E3] dark:text-[#2997FF] mb-2 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                    Traduction…
+                </div>
+                <div id="text-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto">
+                    <span class="text-slate-400 dark:text-slate-500 text-sm">La traduction apparaîtra automatiquement pendant la frappe.</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast discret (remplace alert) -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl backdrop-blur-md toast-pop"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var GEMINI_MODEL = 'gemini-3-flash-preview';
+            var apiKey = ''; // Fourni automatiquement par l'environnement
+
+            var LANG_SPEECH_MAP = {
+                'Détection auto': 'fr-FR',
+                'Français': 'fr-FR',
+                'Anglais': 'en-US',
+                'Espagnol': 'es-ES',
+                'Allemand': 'de-DE',
+                'Italien': 'it-IT',
+                'Japonais': 'ja-JP',
+                'Arabe': 'ar-SA'
+            };
+
+            var state = {
+                mode: 'live',
+                sourceLang: 'Détection auto',
+                targetLang: 'Français',
+                liveStream: null,
+                pipStream: null,
+                pipRafId: null,
+                autoInterval: null,
+                currentImageBase64: null,
+                currentImageMime: 'image/png',
+                debounceTimer: null,
+                latestLiveTranslation: ''
+            };
+
+            var state = {
+                mode: 'live',
+                sourceLang: 'Auto',
+                targetLang: 'Français',
+                liveStream: null,
+                autoInterval: null,
+                currentImageBase64: null,
+                currentImageMime: 'image/png',
+                debounceTimer: null
+            };
+
+            // --- TOAST ---
+            var toastTimer = null;
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.add('hidden');
+                }, 2200);
+            }
+
+            // --- THÈME CLAIR / SOMBRE ---
+            function applyTheme(isDark) {
+                document.documentElement.classList.toggle('dark', isDark);
+                document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+                document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+                document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#09090B' : '#F5F6F8');
+                try { localStorage.setItem('ondes_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            }
+
+            // --- PILULES LIQUID GLASS ---
+            function moveLiquidPill(trackId, pillId, activeSelector, stretch) {
+                var track = document.getElementById(trackId);
+                var pill = document.getElementById(pillId);
+                if (!track || !pill) return;
+                var activeBtn = track.querySelector(activeSelector);
+                if (!activeBtn) return;
+
+                var trackRect = track.getBoundingClientRect();
+                var btnRect = activeBtn.getBoundingClientRect();
+                var targetX = btnRect.left - trackRect.left + track.scrollLeft;
+                var targetW = btnRect.width;
+
+                var prevX = pill.dataset.x !== undefined ? (parseFloat(pill.dataset.x) || 0) : targetX;
+                var dist = Math.abs(targetX - prevX);
+
+                if (stretch && dist > 1) {
+                    var sx = Math.min(1.56, 1 + dist / 135);
+                    var sy = Math.max(0.68, 1 - dist / 620);
+                    pill.classList.add('is-stretching');
+                    pill.style.width = targetW + 'px';
+                    pill.style.transform = 'translateX(' + targetX + 'px) scaleX(' + sx + ') scaleY(' + sy + ')';
+                    clearTimeout(pill._t);
+                    pill._t = setTimeout(function () {
+                        pill.classList.remove('is-stretching');
+                        pill.style.transform = 'translateX(' + targetX + 'px) scaleX(1) scaleY(1)';
+                    }, 340);
+                } else {
+                    pill.classList.remove('is-stretching');
+                    pill.style.width = targetW + 'px';
+                    pill.style.transform = 'translateX(' + targetX + 'px) scaleX(1) scaleY(1)';
+                }
+                pill.dataset.x = String(targetX);
+            }
+
+            function syncAllPills(stretch) {
+                moveLiquidPill('mode-track', 'mode-pill', '.mode-btn[data-mode="' + state.mode + '"]', stretch);
+                moveLiquidPill('src-track', 'src-pill', '.src-btn[data-lang="' + state.sourceLang + '"]', stretch);
+                moveLiquidPill('tgt-track', 'tgt-pill', '.tgt-btn[data-lang="' + state.targetLang + '"]', stretch);
+            }
+
+            function setupLiquidHoverHalo() {
+                var tracks = document.querySelectorAll('.liquid-track');
+                for (var i = 0; i < tracks.length; i++) {
+                    tracks[i].addEventListener('pointermove', function (e) {
+                        var rect = this.getBoundingClientRect();
+                        this.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                        this.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                    });
+                }
+            }
+
+            // --- APPEL API GEMINI AVEC BACKOFF ---
+            function callGemini(parts, attempt) {
+                attempt = attempt || 0;
+                var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + apiKey;
+                var payload = {
+                    contents: [{ role: 'user', parts: parts }]
+                };
+
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).then(function (res) {
+                    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+                        var delay = Math.pow(2, attempt) * 1000;
+                        return new Promise(function (resolve) { setTimeout(resolve, delay); }).then(function () {
+                            return callGemini(parts, attempt + 1);
+                        });
+                    }
+                    if (!res.ok) throw new Error('Erreur API (' + res.status + ')');
+                    return res.json();
+                }).then(function (data) {
+                    var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                    return text ? text.trim() : '';
+                });
+            }
+
+            function buildImagePrompt() {
+                var from = state.sourceLang === 'Détection auto' ? 'la langue détectée automatiquement' : state.sourceLang;
+                return 'Lis tout le texte visible dans cette image (depuis ' + from + ') et traduis-le fidèlement en ' + state.targetLang + '. Conserve la structure et les retours à la ligne. Réponds uniquement avec la traduction, sans commentaire supplémentaire. Si aucun texte n\'est visible, écris : "Aucun texte détecté."';
+            }
+
+            function buildTextPrompt(text) {
+                var from = state.sourceLang === 'Détection auto' ? 'la langue détectée automatiquement' : state.sourceLang;
+                return 'Traduis le texte suivant depuis ' + from + ' vers ' + state.targetLang + '. Réponds uniquement avec la traduction fidèle et naturelle, sans guillemets ni explication :\n\n' + text;
+            }
+            // --- MODE 1 : ÉCRAN DIRECT + PICTURE-IN-PICTURE + ARRIÈRE-PLAN ---
+            function updateLiveBadge(text) {
+                var badgeText = document.getElementById('live-badge-text');
+                if (badgeText) badgeText.textContent = text;
+            }
+
+            function stopPipLoop() {
+                if (state.pipRafId) {
+                    cancelAnimationFrame(state.pipRafId);
+                    state.pipRafId = null;
+                }
+                if (state.pipStream) {
+                    var tracks = state.pipStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    state.pipStream = null;
+                }
+            }
+
+            function startPipRenderLoop() {
+                stopPipLoop();
+                var video = document.getElementById('live-video');
+                var pipCanvas = document.getElementById('pip-canvas');
+                var pipVideo = document.getElementById('pip-video');
+                if (!video || !pipCanvas || !pipVideo || typeof pipCanvas.captureStream !== 'function') return;
+
+                var ctx = pipCanvas.getContext('2d');
+                function drawFrame() {
+                    if (!state.liveStream) return;
+                    if (video.readyState >= 2 && video.videoWidth > 0) {
+                        ctx.fillStyle = '#09090B';
+                        ctx.fillRect(0, 0, pipCanvas.width, pipCanvas.height);
+
+                        var scale = Math.min(pipCanvas.width / video.videoWidth, pipCanvas.height / video.videoHeight);
+                        var dw = video.videoWidth * scale;
+                        var dh = video.videoHeight * scale;
+                        var dx = (pipCanvas.width - dw) / 2;
+                        var dy = (pipCanvas.height - dh) / 2;
+                        ctx.drawImage(video, dx, dy, dw, dh);
+
+                        if (state.latestLiveTranslation) {
+                            var bannerH = 92;
+                            ctx.fillStyle = 'rgba(9, 9, 11, 0.86)';
+                            ctx.fillRect(0, pipCanvas.height - bannerH, pipCanvas.width, bannerH);
+
+                            ctx.fillStyle = '#389EFF';
+                            ctx.font = '600 13px Inter, sans-serif';
+                            ctx.fillText('ONDÉS · ' + state.targetLang.toUpperCase(), 18, pipCanvas.height - bannerH + 22);
+
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.font = '500 15px Inter, sans-serif';
+                            var snippet = state.latestLiveTranslation.replace(/\s+/g, ' ').slice(0, 120);
+                            ctx.fillText(snippet.slice(0, 62), 18, pipCanvas.height - bannerH + 48);
+                            if (snippet.length > 62) {
+                                ctx.fillText(snippet.slice(62), 18, pipCanvas.height - bannerH + 70);
+                            }
+                        }
+                    }
+                    state.pipRafId = requestAnimationFrame(drawFrame);
+                }
+
+                try {
+                    state.pipStream = pipCanvas.captureStream(15);
+                    pipVideo.srcObject = state.pipStream;
+                    pipVideo.play().catch(function () {});
+                    state.pipRafId = requestAnimationFrame(drawFrame);
+                } catch (e) {}
+            }
+
+            function openPictureInPicture() {
+                var pipVideo = document.getElementById('pip-video');
+                var liveVideo = document.getElementById('live-video');
+                var targetVid = (pipVideo && pipVideo.srcObject) ? pipVideo : liveVideo;
+
+                if (!targetVid || !document.pictureInPictureEnabled || typeof targetVid.requestPictureInPicture !== 'function') {
+                    showToast('Mode arrière-plan actif (PiP non pris en charge ici)');
+                    return Promise.resolve();
+                }
+                if (document.pictureInPictureElement) {
+                    return document.exitPictureInPicture().catch(function () {});
+                }
+                return targetVid.requestPictureInPicture().catch(function () {
+                    // Fallback sur la vidéo directe si le canvas stream n'est pas encore prêt
+                    if (liveVideo && liveVideo.srcObject && liveVideo.requestPictureInPicture) {
+                        return liveVideo.requestPictureInPicture().catch(function () {});
+                    }
+                });
+            }
+
+            function stopLiveStream() {
+                if (document.pictureInPictureElement && typeof document.exitPictureInPicture === 'function') {
+                    document.exitPictureInPicture().catch(function () {});
+                }
+                stopPipLoop();
+                if (state.liveStream) {
+                    var tracks = state.liveStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    state.liveStream = null;
+                }
+                if (state.autoInterval) {
+                    clearInterval(state.autoInterval);
+                    state.autoInterval = null;
+                }
+                state.latestLiveTranslation = '';
+                document.getElementById('toggle-auto-live').checked = false;
+                var video = document.getElementById('live-video');
+                video.srcObject = null;
+                video.classList.add('hidden');
+                document.getElementById('live-placeholder').classList.remove('hidden');
+                document.getElementById('live-badge').classList.add('hidden');
+                document.getElementById('btn-stop-live').classList.add('hidden');
+                document.getElementById('btn-translate-live').disabled = true;
+                document.getElementById('btn-pip-toggle').disabled = true;
+            }
+
+            function attachLiveStream(stream, autoOpenPip) {
+                stopLiveStream();
+                state.liveStream = stream;
+                var video = document.getElementById('live-video');
+                video.srcObject = stream;
+                video.classList.remove('hidden');
+                document.getElementById('live-placeholder').classList.add('hidden');
+                document.getElementById('live-badge').classList.remove('hidden');
+                updateLiveBadge(document.hidden ? 'Actif en arrière-plan' : 'En direct');
+                document.getElementById('btn-stop-live').classList.remove('hidden');
+                document.getElementById('btn-translate-live').disabled = false;
+                document.getElementById('btn-pip-toggle').disabled = false;
+
+                startPipRenderLoop();
+
+                var vTrack = stream.getVideoTracks()[0];
+                if (vTrack) {
+                    vTrack.addEventListener('ended', stopLiveStream);
+                }
+
+                if (autoOpenPip) {
+                    video.onloadedmetadata = function () {
+                        video.onloadedmetadata = null;
+                        setTimeout(function () {
+                            openPictureInPicture();
+                        }, 180);
+                    };
+                }
+            }
+
+            function translateLiveFrame() {
+                if (!state.liveStream) return;
+                var video = document.getElementById('live-video');
+                var canvas = document.getElementById('live-canvas');
+                if (!video.videoWidth || !video.videoHeight) return;
+
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                var base64 = dataUrl.split(',')[1];
+
+                var status = document.getElementById('live-status');
+                var out = document.getElementById('live-output');
+                status.classList.remove('hidden');
+
+                callGemini([
+                    { text: buildImagePrompt() },
+                    { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+                ]).then(function (res) {
+                    var clean = res || 'Aucun texte détecté.';
+                    out.textContent = clean;
+                    state.latestLiveTranslation = res || '';
+                }).catch(function () {
+                    out.textContent = 'Erreur lors de la traduction. Veuillez réessayer.';
+                }).finally(function () {
+                    status.classList.add('hidden');
+                });
+            }
+
+            // --- MODE 2 : IMAGE / CAPTURE ---
+            function handleImageFile(file) {
+                if (!file || !file.type.startsWith('image/')) return;
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var dataUrl = e.target.result;
+                    state.currentImageBase64 = dataUrl.split(',')[1];
+                    state.currentImageMime = file.type;
+
+                    var preview = document.getElementById('image-preview');
+                    preview.src = dataUrl;
+                    preview.classList.remove('hidden');
+                    document.getElementById('drop-placeholder').classList.add('hidden');
+                    document.getElementById('btn-retranslate-image').classList.remove('hidden');
+                    document.getElementById('btn-clear-image').classList.remove('hidden');
+
+                    translateCurrentImage();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function translateCurrentImage() {
+                if (!state.currentImageBase64) return;
+                var status = document.getElementById('image-status');
+                var out = document.getElementById('image-output');
+                status.classList.remove('hidden');
+
+                callGemini([
+                    { text: buildImagePrompt() },
+                    { inlineData: { mimeType: state.currentImageMime, data: state.currentImageBase64 } }
+                ]).then(function (res) {
+                    out.textContent = res || 'Aucun texte détecté.';
+                }).catch(function () {
+                    out.textContent = 'Erreur lors de la traduction de l\'image.';
+                }).finally(function () {
+                    status.classList.add('hidden');
+                });
+            }
+
+            function clearImage() {
+                state.currentImageBase64 = null;
+                document.getElementById('image-preview').src = '';
+                document.getElementById('image-preview').classList.add('hidden');
+                document.getElementById('drop-placeholder').classList.remove('hidden');
+                document.getElementById('btn-retranslate-image').classList.add('hidden');
+                document.getElementById('btn-clear-image').classList.add('hidden');
+                document.getElementById('image-output').innerHTML = '<span class="text-slate-400 dark:text-slate-500 text-sm">Importez ou collez une capture d\'écran pour obtenir sa traduction instantanée.</span>';
+            }
+
+            // --- MODE 3 : TEXTE ÉCRIT ---
+            function translateWrittenText() {
+                var val = document.getElementById('text-input').value.trim();
+                var out = document.getElementById('text-output');
+                var status = document.getElementById('text-status');
+                if (!val) {
+                    out.innerHTML = '<span class="text-slate-400 dark:text-slate-500 text-sm">La traduction apparaîtra automatiquement pendant la frappe.</span>';
+                    status.classList.add('hidden');
+                    return;
+                }
+                status.classList.remove('hidden');
+                callGemini([{ text: buildTextPrompt(val) }])
+                    .then(function (res) {
+                        out.textContent = res;
+                    })
+                    .catch(function () {
+                        out.textContent = 'Erreur lors de la traduction.';
+                    })
+                    .finally(function () {
+                        status.classList.add('hidden');
+                    });
+            }
+
+            // --- CHANGEMENT DE MODE ---
+            function switchMode(mode) {
+                state.mode = mode;
+                var btns = document.querySelectorAll('.mode-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    var active = btns[i].getAttribute('data-mode') === mode;
+                    btns[i].className = active
+                        ? 'mode-btn pill-btn py-2.5 px-3 sm:px-5 text-xs sm:text-sm font-semibold rounded-full text-slate-900 dark:text-white whitespace-nowrap flex items-center justify-center gap-1.5'
+                        : 'mode-btn pill-btn py-2.5 px-3 sm:px-5 text-xs sm:text-sm font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap flex items-center justify-center gap-1.5';
+                }
+                document.getElementById('panel-live').classList.toggle('hidden', mode !== 'live');
+                document.getElementById('panel-image').classList.toggle('hidden', mode !== 'image');
+                document.getElementById('panel-text').classList.toggle('hidden', mode !== 'text');
+                syncAllPills(true);
+            }
+
+            // --- INITIALISATION ---
+            function init() {
+                var savedTheme = null;
+                try { savedTheme = localStorage.getItem('ondes_theme'); } catch (e) {}
+                applyTheme(savedTheme === 'dark');
+
+                setupLiquidHoverHalo();
+                setTimeout(function () { syncAllPills(false); }, 60);
+                window.addEventListener('resize', function () { syncAllPills(false); });
+
+                // Thème
+                document.getElementById('theme-btn').addEventListener('click', function () {
+                    applyTheme(!document.documentElement.classList.contains('dark'));
+                });
+
+                // Modes
+                var modeBtns = document.querySelectorAll('.mode-btn');
+                for (var m = 0; m < modeBtns.length; m++) {
+                    modeBtns[m].addEventListener('click', function () {
+                        switchMode(this.getAttribute('data-mode'));
+                    });
+                }
+
+                // Langue source
+                var srcBtns = document.querySelectorAll('.src-btn');
+                for (var s = 0; s < srcBtns.length; s++) {
+                    srcBtns[s].addEventListener('click', function () {
+                        state.sourceLang = this.getAttribute('data-lang');
+                        for (var k = 0; k < srcBtns.length; k++) {
+                            var active = srcBtns[k].getAttribute('data-lang') === state.sourceLang;
+                            srcBtns[k].className = active
+                                ? 'src-btn pill-btn py-1.5 px-3 text-xs font-semibold rounded-full text-slate-900 dark:text-white whitespace-nowrap'
+                                : 'src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap';
+                        }
+                        syncAllPills(true);
+                        if (state.mode === 'text') translateWrittenText();
+                    });
+                }
+
+                // Langue cible
+                var tgtBtns = document.querySelectorAll('.tgt-btn');
+                for (var t = 0; t < tgtBtns.length; t++) {
+                    tgtBtns[t].addEventListener('click', function () {
+                        state.targetLang = this.getAttribute('data-lang');
+                        for (var k = 0; k < tgtBtns.length; k++) {
+                            var active = tgtBtns[k].getAttribute('data-lang') === state.targetLang;
+                            tgtBtns[k].className = active
+                                ? 'tgt-btn pill-btn py-1.5 px-3 text-xs font-semibold rounded-full text-white whitespace-nowrap'
+                                : 'tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap';
+                        }
+                        syncAllPills(true);
+                        if (state.mode === 'text') translateWrittenText();
+                        else if (state.mode === 'image' && state.currentImageBase64) translateCurrentImage();
+                    });
+                }
+
+                // Inverser les langues
+                document.getElementById('swap-langs-btn').addEventListener('click', function () {
+                    if (state.sourceLang === 'Détection auto') {
+                        showToast('Choisissez une langue source pour inverser');
+                        return;
+                    }
+                    var tmp = state.sourceLang;
+                    state.sourceLang = state.targetLang;
+                    state.targetLang = tmp;
+
+                    for (var i = 0; i < srcBtns.length; i++) {
+                        var activeS = srcBtns[i].getAttribute('data-lang') === state.sourceLang;
+                        srcBtns[i].className = activeS
+                            ? 'src-btn pill-btn py-1.5 px-3 text-xs font-semibold rounded-full text-slate-900 dark:text-white whitespace-nowrap'
+                            : 'src-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap';
+                    }
+                    for (var j = 0; j < tgtBtns.length; j++) {
+                        var activeT = tgtBtns[j].getAttribute('data-lang') === state.targetLang;
+                        tgtBtns[j].className = activeT
+                            ? 'tgt-btn pill-btn py-1.5 px-3 text-xs font-semibold rounded-full text-white whitespace-nowrap'
+                            : 'tgt-btn pill-btn py-1.5 px-3 text-xs font-medium rounded-full text-slate-600 dark:text-slate-400 whitespace-nowrap';
+                    }
+                    syncAllPills(true);
+                    if (state.mode === 'text') translateWrittenText();
+                });
+
+                // Écran direct + Picture-in-Picture + Arrière-plan
+                document.getElementById('btn-share-screen').addEventListener('click', function () {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                        showToast('Partage d\'écran non supporté ici : utilisez Caméra ou restez actif en arrière-plan');
+                        return;
+                    }
+                    navigator.mediaDevices.getDisplayMedia({
+                        video: { frameRate: { ideal: 15, max: 30 } },
+                        audio: false
+                    }).then(function (stream) {
+                        attachLiveStream(stream, true);
+                    }).catch(function () {
+                        showToast('Partage d\'écran annulé');
+                    });
+                });
+
+                document.getElementById('btn-pip-toggle').addEventListener('click', function () {
+                    openPictureInPicture();
+                });
+
+                document.getElementById('btn-start-camera').addEventListener('click', function () {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        showToast('Caméra non disponible');
+                        return;
+                    }
+                    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+                        .then(function (stream) {
+                            attachLiveStream(stream, false);
+                        })
+                        .catch(function () {
+                            showToast('Accès caméra refusé');
+                        });
+                });
+
+                document.getElementById('btn-stop-live').addEventListener('click', stopLiveStream);
+                document.getElementById('btn-translate-live').addEventListener('click', translateLiveFrame);
+
+                document.getElementById('toggle-auto-live').addEventListener('change', function () {
+                    if (state.autoInterval) {
+                        clearInterval(state.autoInterval);
+                        state.autoInterval = null;
+                    }
+                    if (this.checked && state.liveStream) {
+                        translateLiveFrame();
+                        state.autoInterval = setInterval(translateLiveFrame, 5000);
+                    } else if (this.checked && !state.liveStream) {
+                        this.checked = false;
+                        showToast('Partagez d\'abord l\'écran ou la caméra');
+                    }
+                });
+
+                // Gestion arrière-plan / changement d'onglet / réduction sur téléphone ou tablette
+                document.addEventListener('visibilitychange', function () {
+                    if (!state.liveStream) return;
+                    if (document.hidden) {
+                        updateLiveBadge('Actif en arrière-plan');
+                        if (!document.pictureInPictureElement) {
+                            var pipVid = document.getElementById('pip-video');
+                            if (pipVid && document.pictureInPictureEnabled && typeof pipVid.requestPictureInPicture === 'function') {
+                                pipVid.requestPictureInPicture().catch(function () {});
+                            }
+                        }
+                    } else {
+                        updateLiveBadge('En direct');
+                    }
+                });
+
+                window.addEventListener('pagehide', function () {
+                    if (state.liveStream) {
+                        updateLiveBadge('Actif en arrière-plan');
+                    }
+                });
+
+                // Image / Capture
+                var dropZone = document.getElementById('drop-zone');
+                var imgInput = document.getElementById('image-input');
+                dropZone.addEventListener('click', function () { imgInput.click(); });
+                document.getElementById('btn-pick-image').addEventListener('click', function () { imgInput.click(); });
+                imgInput.addEventListener('change', function () {
+                    if (this.files && this.files[0]) handleImageFile(this.files[0]);
+                });
+                dropZone.addEventListener('dragover', function (e) {
+                    e.preventDefault();
+                    this.classList.add('border-[#0071E3]');
+                });
+                dropZone.addEventListener('dragleave', function () {
+                    this.classList.remove('border-[#0071E3]');
+                });
+                dropZone.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                    this.classList.remove('border-[#0071E3]');
+                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                        handleImageFile(e.dataTransfer.files[0]);
+                    }
+                });
+                document.getElementById('btn-retranslate-image').addEventListener('click', translateCurrentImage);
+                document.getElementById('btn-clear-image').addEventListener('click', clearImage);
+
+                // Collage Ctrl+V global d'une capture d'écran
+                window.addEventListener('paste', function (e) {
+                    var items = e.clipboardData && e.clipboardData.items;
+                    if (!items) return;
+                    for (var i = 0; i < items.length; i++) {
+                        if (items[i].type && items[i].type.indexOf('image') !== -1) {
+                            var file = items[i].getAsFile();
+                            if (file) {
+                                switchMode('image');
+                                handleImageFile(file);
+                                showToast('Capture collée');
+                                break;
+                            }
+                        }
+                    }
+                });
+
+                // Mode Écrit
+                var textInput = document.getElementById('text-input');
+                var charCount = document.getElementById('char-count');
+                var clearTextBtn = document.getElementById('btn-clear-text');
+                textInput.addEventListener('input', function () {
+                    var len = this.value.length;
+                    charCount.textContent = len + (len > 1 ? ' caractères' : ' caractère');
+                    clearTextBtn.classList.toggle('hidden', len === 0);
+                    clearTimeout(state.debounceTimer);
+                    state.debounceTimer = setTimeout(translateWrittenText, 550);
+                });
+                clearTextBtn.addEventListener('click', function () {
+                    textInput.value = '';
+                    charCount.textContent = '0 caractère';
+                    this.classList.add('hidden');
+                    translateWrittenText();
+                });
+                document.getElementById('btn-speak-src').addEventListener('click', function () {
+                    speakText(textInput.value.trim(), state.sourceLang);
+                });
+
+                // Boutons Copier / Écouter
+                var copyBtns = document.querySelectorAll('.copy-btn');
+                for (var c = 0; c < copyBtns.length; c++) {
+                    copyBtns[c].addEventListener('click', function () {
+                        copyFromElement(this.getAttribute('data-copy-target'));
+                    });
+                }
+                var speakBtns = document.querySelectorAll('.speak-btn');
+                for (var sp = 0; sp < speakBtns.length; sp++) {
+                    speakBtns[sp].addEventListener('click', function () {
+                        var el = document.getElementById(this.getAttribute('data-speak-target'));
+                        if (el) speakText((el.innerText || el.textContent || '').trim(), state.targetLang);
+                    });
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
