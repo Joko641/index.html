@@ -129,6 +129,7 @@
                 icons.push({ src: iconSvg, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' });
 
                 var manifest = {
+                    id: './',
                     name: 'onde',
                     short_name: 'onde',
                     description: 'Application de traduction en direct : écran, caméra, capture d\'écran et texte écrit.',
@@ -147,15 +148,24 @@
 
                 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
                     var swCode = [
-                        'self.addEventListener("install", function(e) { e.waitUntil(self.skipWaiting()); });',
-                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });',
-                        'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request)); });'
+                        'self.addEventListener("install", function(event) { event.waitUntil(self.skipWaiting()); });',
+                        'self.addEventListener("activate", function(event) { event.waitUntil(self.clients.claim()); });',
+                        'self.addEventListener("fetch", function(event) {',
+                        '  if (event.request.method !== "GET") return;',
+                        '  event.respondWith(',
+                        '    fetch(event.request).catch(function() {',
+                        '      return caches.match(event.request).then(function(cached) {',
+                        '        return cached || new Response("", { status: 504, statusText: "Gateway Timeout" });',
+                        '      });',
+                        '    })',
+                        '  );',
+                        '});'
                     ].join('\n');
                     var swBlob = new Blob([swCode], { type: 'application/javascript' });
                     var swBlobUrl = URL.createObjectURL(swBlob);
 
                     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
-                        navigator.serviceWorker.register(swBlobUrl).catch(function () {});
+                        navigator.serviceWorker.register(swBlobUrl, { scope: './' }).catch(function () {});
                     });
                 }
             } catch (e) {
