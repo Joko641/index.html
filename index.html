@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Ondes — Traduction en direct</title>
+    <title>onde</title>
 
-    <!-- Métadonnées PWA & écrans d'accueil (Microsoft Edge, iPhone, Samsung) -->
+    <!-- Métadonnées PWA & écrans d'accueil (GitHub Pages, Microsoft Edge, iPhone, Samsung) -->
     <meta name="theme-color" content="#F5F6F8" id="meta-theme-color">
     <meta name="msapplication-TileColor" content="#0071E3">
     <meta name="msapplication-config" content="none">
-    <meta name="description" content="Application de traduction en direct ultra-épurée : écran, caméra, capture d'écran et texte écrit.">
+    <meta name="description" content="Application de traduction en direct : écran, caméra, capture d'écran et texte écrit.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Ondes">
-    <meta name="application-name" content="Ondes">
+    <meta name="apple-mobile-web-app-title" content="onde">
+    <meta name="application-name" content="onde">
 
     <!-- Favicon & Apple Touch Icon SVG intégrés -->
     <link rel="icon" type="image/svg+xml" id="dynamic-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230071E3'/%3E%3Cpath d='M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
@@ -43,10 +43,10 @@
         };
     </script>
 
-    <!-- Manifeste PWA dynamique & Service Worker sécurisé -->
+    <!-- Manifeste PWA & Service Worker compatibles GitHub Pages (aucun bouton dans l'interface) -->
     <script>
         (function () {
-            function renderOndesPngDataUrl(size) {
+            function renderOndePngDataUrl(size) {
                 try {
                     var c = document.createElement('canvas');
                     c.width = size;
@@ -99,9 +99,9 @@
             }
 
             try {
-                var icon180 = renderOndesPngDataUrl(180);
-                var icon192 = renderOndesPngDataUrl(192);
-                var icon512 = renderOndesPngDataUrl(512);
+                var icon180 = renderOndePngDataUrl(180);
+                var icon192 = renderOndePngDataUrl(192);
+                var icon512 = renderOndePngDataUrl(512);
 
                 var iconSvg = 'data:image/svg+xml,' + encodeURIComponent(
                     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
@@ -118,15 +118,22 @@
                 }
 
                 var icons = [];
-                if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
-                if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+                if (icon192) {
+                    icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
+                    icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' });
+                }
+                if (icon512) {
+                    icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' });
+                    icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+                }
                 icons.push({ src: iconSvg, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' });
 
                 var manifest = {
-                    name: 'Ondes — Traduction en direct',
-                    short_name: 'Ondes',
-                    description: 'Traduction en direct : écran, caméra, capture d\'écran et texte écrit.',
-                    start_url: '.',
+                    name: 'onde',
+                    short_name: 'onde',
+                    description: 'Application de traduction en direct : écran, caméra, capture d\'écran et texte écrit.',
+                    start_url: './',
+                    scope: './',
                     display: 'standalone',
                     background_color: '#F5F6F8',
                     theme_color: '#0071E3',
@@ -145,7 +152,11 @@
                         'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request)); });'
                     ].join('\n');
                     var swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+                    var swBlobUrl = URL.createObjectURL(swBlob);
+
+                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+                        navigator.serviceWorker.register(swBlobUrl).catch(function () {});
+                    });
                 }
             } catch (e) {
                 // Ignorer si l'environnement restreint les Blob URL
@@ -366,30 +377,18 @@
                     <path d="M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
                     <circle cx="32" cy="39" r="4.5" fill="#ffffff"/>
                 </svg>
-                <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">Ondes</span>
+                <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">onde</span>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Bouton d'installation avec icône grille/fenêtre + "+" (style Edge) -->
-                <button id="install-app-btn" type="button" title="Installer l'application" aria-label="Installer l'application" class="inline-flex items-center justify-center p-2.5 rounded-full text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="4" y="4" width="7" height="7" rx="1.5"/>
-                        <rect x="4" y="13" width="7" height="7" rx="1.5"/>
-                        <rect x="13" y="13" width="7" height="7" rx="1.5"/>
-                        <path d="M16.5 4v7M13 7.5h7"/>
-                    </svg>
-                </button>
-
-                <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0">
-                    <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-                    </svg>
-                    <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="4"/>
-                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-                    </svg>
-                </button>
-            </div>
+            <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0">
+                <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+                <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+            </button>
         </div>
     </header>
 
@@ -678,8 +677,7 @@
                 currentImageBase64: null,
                 currentImageMime: 'image/png',
                 debounceTimer: null,
-                latestLiveTranslation: '',
-                deferredInstallPrompt: null
+                latestLiveTranslation: ''
             };
 
             var toastTimer = null;
@@ -754,7 +752,7 @@
                 document.getElementById('icon-moon').classList.toggle('hidden', isDark);
                 document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
                 document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#09090B' : '#F5F6F8');
-                try { localStorage.setItem('ondes_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+                try { localStorage.setItem('onde_theme', isDark ? 'dark' : 'light'); } catch (e) {}
             }
 
             function moveLiquidPill(trackId, pillId, activeSelector, stretch) {
@@ -889,7 +887,7 @@
 
                             ctx.fillStyle = '#389EFF';
                             ctx.font = '600 13px Inter, sans-serif';
-                            ctx.fillText('ONDES · ' + state.targetLang.toUpperCase(), 18, pipCanvas.height - bannerH + 22);
+                            ctx.fillText('ONDE · ' + state.targetLang.toUpperCase(), 18, pipCanvas.height - bannerH + 22);
 
                             ctx.fillStyle = '#FFFFFF';
                             ctx.font = '500 15px Inter, sans-serif';
@@ -1104,53 +1102,8 @@
 
             function init() {
                 var savedTheme = null;
-                try { savedTheme = localStorage.getItem('ondes_theme'); } catch (e) {}
+                try { savedTheme = localStorage.getItem('onde_theme'); } catch (e) {}
                 applyTheme(savedTheme === 'dark');
-
-                var installBtn = document.getElementById('install-app-btn');
-                var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-
-                if (isStandalone && installBtn) {
-                    installBtn.classList.add('hidden');
-                }
-
-                window.addEventListener('beforeinstallprompt', function (e) {
-                    e.preventDefault();
-                    state.deferredInstallPrompt = e;
-                    if (installBtn && !isStandalone) {
-                        installBtn.classList.remove('hidden');
-                    }
-                });
-
-                window.addEventListener('appinstalled', function () {
-                    state.deferredInstallPrompt = null;
-                    isStandalone = true;
-                    if (installBtn) installBtn.classList.add('hidden');
-                    showToast('Ondes installée');
-                });
-
-                if (installBtn) {
-                    installBtn.addEventListener('click', function () {
-                        if (state.deferredInstallPrompt) {
-                            var promptEvent = state.deferredInstallPrompt;
-                            promptEvent.prompt();
-                            promptEvent.userChoice.then(function () {
-                                state.deferredInstallPrompt = null;
-                            }).catch(function () {
-                                state.deferredInstallPrompt = null;
-                            });
-                            return;
-                        }
-                        var ua = navigator.userAgent || '';
-                        if (/iPhone|iPad|iPod/i.test(ua)) {
-                            showToast('Partager > Sur l\'écran d\'accueil pour ajouter Ondes');
-                        } else if (/Android/i.test(ua)) {
-                            showToast('Menu du navigateur > Installer / Ajouter à l\'écran d\'accueil');
-                        } else {
-                            showToast('Dans Edge : menu … > Applications > Installer ce site');
-                        }
-                    });
-                }
 
                 function scheduleRecalibratePills() {
                     syncAllPills(false);
