@@ -8,6 +8,7 @@
     <!-- Métadonnées PWA & écrans d'accueil (Microsoft Edge, iPhone, Samsung) -->
     <meta name="theme-color" content="#F5F6F8" id="meta-theme-color">
     <meta name="msapplication-TileColor" content="#0071E3">
+    <meta name="msapplication-config" content="none">
     <meta name="description" content="Application de traduction en direct ultra-épurée : écran, caméra, capture d'écran et texte écrit.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,8 +17,8 @@
     <meta name="application-name" content="Ondes">
 
     <!-- Favicon & Apple Touch Icon SVG intégrés -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230071E3'/%3E%3Cpath d='M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%230071E3'/%3E%3Cpath d='M46 92c0-24.3 19.7-44 44-44s44 19.7 44 44' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M64 92c0-14.36 11.64-26 26-26s26 11.64 26 26' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='112' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" id="dynamic-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230071E3'/%3E%3Cpath d='M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" id="dynamic-apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%230071E3'/%3E%3Cpath d='M46 92c0-24.3 19.7-44 44-44s44 19.7 44 44' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M64 92c0-14.36 11.64-26 26-26s26 11.64 26 26' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='112' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
 
     <!-- Police Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +46,63 @@
     <!-- Manifeste PWA dynamique (sans service worker bloquant) -->
     <script>
         (function () {
+            function renderOndesPngDataUrl(size) {
+                try {
+                    var c = document.createElement('canvas');
+                    c.width = size;
+                    c.height = size;
+                    var ctx = c.getContext('2d');
+                    if (!ctx) return '';
+
+                    var r = Math.round(size * 0.23);
+                    ctx.fillStyle = '#0071E3';
+                    ctx.beginPath();
+                    if (typeof ctx.roundRect === 'function') {
+                        ctx.roundRect(0, 0, size, size, r);
+                    } else {
+                        ctx.moveTo(r, 0);
+                        ctx.arcTo(size, 0, size, size, r);
+                        ctx.arcTo(size, size, 0, size, r);
+                        ctx.arcTo(0, size, 0, 0, r);
+                        ctx.arcTo(0, 0, size, 0, r);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+
+                    var cx = size * 0.5;
+                    var cy = size * 0.52;
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.lineCap = 'round';
+
+                    ctx.save();
+                    ctx.globalAlpha = 0.45;
+                    ctx.lineWidth = Math.max(2, size * 0.068);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, size * 0.24, Math.PI, 0, false);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.lineWidth = Math.max(2, size * 0.068);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, size * 0.14, Math.PI, 0, false);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(cx, size * 0.62, Math.max(2, size * 0.068), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    return c.toDataURL('image/png');
+                } catch (e) {
+                    return '';
+                }
+            }
+
             try {
+                var icon180 = renderOndesPngDataUrl(180);
+                var icon192 = renderOndesPngDataUrl(192);
+                var icon512 = renderOndesPngDataUrl(512);
+
                 var iconSvg = 'data:image/svg+xml,' + encodeURIComponent(
                     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
                     '<rect width="192" height="192" rx="44" fill="#0071E3"/>' +
@@ -54,6 +111,17 @@
                     '<circle cx="96" cy="118" r="13" fill="#fff"/>' +
                     '</svg>'
                 );
+
+                var appleLink = document.getElementById('dynamic-apple-icon');
+                if (appleLink && icon180) {
+                    appleLink.href = icon180;
+                }
+
+                var icons = [];
+                if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
+                if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+                icons.push({ src: iconSvg, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' });
+
                 var manifest = {
                     name: 'Ondes — Traduction en direct',
                     short_name: 'Ondes',
@@ -62,19 +130,72 @@
                     display: 'standalone',
                     background_color: '#F5F6F8',
                     theme_color: '#0071E3',
-                    icons: [
-                        { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-                        { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' }
-                    ]
+                    icons: icons
                 };
                 var manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
                 var manifestLink = document.createElement('link');
                 manifestLink.rel = 'manifest';
                 manifestLink.href = URL.createObjectURL(manifestBlob);
                 document.head.appendChild(manifestLink);
+
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                    var swCode = [
+                        'self.addEventListener("install", function(e) { e.waitUntil(self.skipWaiting()); });',
+                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });',
+                        'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request)); });'
+                    ].join('\n');
+                    var swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+                }
             } catch (e) {
                 // Ignorer si les Blob URL sont restreints
             }
+        })();
+    </script>
+
+    <style>
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F5F6F8;
+            color: #111827;
+            min-height: 100dvh;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html.dark body {
+            background-color: #09090B;
+            color: #F4F4F5;
+        }
+
+        .safe-header {
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+        }
+        .safe-main {
+            padding-left: calc(0.875rem + env(safe-area-inset-left, 0px));
+            padding-right: calc(0.875rem + env(safe-area-inset-right, 0px));
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+        }
+        @media (min-width: 640px) {
+            .safe-main {
+                padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+                padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+            }
+        }
+        @media (min-width: 1024px) {
+            .safe-main {
+                padding-left: calc(2rem + env(safe-area-inset-left, 0px));
+                padding-right: calc(2rem + env(safe-area-inset-right, 0px));
+            }
+        }
+        @media (min-width: 1536px) {
+            .adaptive-container {
+                max-width: 84rem;
+            }
+        }
         })();
     </script>
 
@@ -271,20 +392,29 @@
                 <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">Ondes</span>
             </div>
 
-            <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0">
-                <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-                </svg>
-                <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="4"/>
-                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-                </svg>
-            </button>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="install-app-btn" type="button" class="hidden items-center gap-1.5 py-1.5 px-3 rounded-full bg-[#0071E3] hover:bg-[#0066CC] active:scale-95 text-white text-xs font-semibold shadow-sm transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/>
+                    </svg>
+                    <span>Installer</span>
+                </button>
+
+                <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0">
+                    <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                    <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- Contenu principal recadré automatiquement sur tous les écrans -->
-    <main class="safe-main flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-7 space-y-4 sm:space-y-6">
+    <main class="safe-main adaptive-container flex-1 max-w-6xl w-full mx-auto py-4 sm:py-7 space-y-4 sm:space-y-6">
 
         <!-- 1. Navigation principale : 3 modes en pilules Liquid Glass -->
         <div class="flex justify-center">
@@ -997,14 +1127,63 @@
                 try { savedTheme = localStorage.getItem('ondes_theme'); } catch (e) {}
                 applyTheme(savedTheme === 'dark');
 
+                var installBtn = document.getElementById('install-app-btn');
+                var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+                function hideInstallButton() {
+                    if (installBtn) {
+                        installBtn.classList.add('hidden');
+                        installBtn.classList.remove('inline-flex');
+                    }
+                }
+
+                function showInstallButton() {
+                    if (installBtn && !isStandalone) {
+                        installBtn.classList.remove('hidden');
+                        installBtn.classList.add('inline-flex');
+                    }
+                }
+
                 window.addEventListener('beforeinstallprompt', function (e) {
                     e.preventDefault();
                     state.deferredInstallPrompt = e;
+                    showInstallButton();
                 });
+
+                window.addEventListener('appinstalled', function () {
+                    state.deferredInstallPrompt = null;
+                    isStandalone = true;
+                    hideInstallButton();
+                    showToast('Ondes installée');
+                });
+
+                if (installBtn) {
+                    installBtn.addEventListener('click', function () {
+                        if (!state.deferredInstallPrompt) return;
+                        var promptEvent = state.deferredInstallPrompt;
+                        promptEvent.prompt();
+                        promptEvent.userChoice.then(function () {
+                            state.deferredInstallPrompt = null;
+                            hideInstallButton();
+                        }).catch(function () {
+                            state.deferredInstallPrompt = null;
+                            hideInstallButton();
+                        });
+                    });
+                }
+
+                function scheduleRecalibratePills() {
+                    syncAllPills(false);
+                    setTimeout(function () { syncAllPills(false); }, 140);
+                }
 
                 setupLiquidHoverHalo();
                 setTimeout(function () { syncAllPills(false); }, 60);
-                window.addEventListener('resize', function () { syncAllPills(false); });
+                window.addEventListener('resize', scheduleRecalibratePills);
+                window.addEventListener('orientationchange', scheduleRecalibratePills);
+                if (window.visualViewport) {
+                    window.visualViewport.addEventListener('resize', scheduleRecalibratePills);
+                }
 
                 document.getElementById('theme-btn').addEventListener('click', function () {
                     applyTheme(!document.documentElement.classList.contains('dark'));
