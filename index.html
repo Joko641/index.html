@@ -3,22 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>onde</title>
+    <title>Ondes — Traduction en direct</title>
 
-    <!-- Métadonnées PWA & écrans d'accueil (GitHub Pages, Microsoft Edge, iPhone, Samsung) -->
+    <!-- Meta tags PWA invisibles (aucun bouton de téléchargement dans l'interface) -->
     <meta name="theme-color" content="#F5F6F8" id="meta-theme-color">
-    <meta name="msapplication-TileColor" content="#0071E3">
-    <meta name="msapplication-config" content="none">
-    <meta name="description" content="Application de traduction en direct : écran, caméra, capture d'écran et texte écrit.">
+    <meta name="description" content="Application de traduction en direct ultra-épurée : écran, caméra, capture d'écran et texte écrit.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="onde">
-    <meta name="application-name" content="onde">
+    <meta name="apple-mobile-web-app-title" content="Ondes">
 
-    <!-- Favicon & Apple Touch Icon SVG intégrés -->
-    <link rel="icon" type="image/svg+xml" id="dynamic-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230071E3'/%3E%3Cpath d='M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" sizes="180x180" id="dynamic-apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%230071E3'/%3E%3Cpath d='M46 92c0-24.3 19.7-44 44-44s44 19.7 44 44' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M64 92c0-14.36 11.64-26 26-26s26 11.64 26 26' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='112' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
+    <!-- Favicon & Apple Touch Icon SVG intégrés en data-URI -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230071E3'/%3E%3Cpath d='M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%230071E3'/%3E%3Cpath d='M46 92c0-24.3 19.7-44 44-44s44 19.7 44 44' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M64 92c0-14.36 11.64-26 26-26s26 11.64 26 26' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='112' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
 
     <!-- Police Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,66 +40,10 @@
         };
     </script>
 
-    <!-- Manifeste PWA & Service Worker compatibles GitHub Pages (aucun bouton dans l'interface) -->
+    <!-- Manifeste PWA dynamique & Service Worker silencieux -->
     <script>
         (function () {
-            function renderOndePngDataUrl(size) {
-                try {
-                    var c = document.createElement('canvas');
-                    c.width = size;
-                    c.height = size;
-                    var ctx = c.getContext('2d');
-                    if (!ctx) return '';
-
-                    var r = Math.round(size * 0.23);
-                    ctx.fillStyle = '#0071E3';
-                    ctx.beginPath();
-                    if (typeof ctx.roundRect === 'function') {
-                        ctx.roundRect(0, 0, size, size, r);
-                    } else {
-                        ctx.moveTo(r, 0);
-                        ctx.arcTo(size, 0, size, size, r);
-                        ctx.arcTo(size, size, 0, size, r);
-                        ctx.arcTo(0, size, 0, 0, r);
-                        ctx.arcTo(0, 0, size, 0, r);
-                    }
-                    ctx.closePath();
-                    ctx.fill();
-
-                    var cx = size * 0.5;
-                    var cy = size * 0.52;
-                    ctx.strokeStyle = '#FFFFFF';
-                    ctx.lineCap = 'round';
-
-                    ctx.save();
-                    ctx.globalAlpha = 0.45;
-                    ctx.lineWidth = Math.max(2, size * 0.068);
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, size * 0.24, Math.PI, 0, false);
-                    ctx.stroke();
-                    ctx.restore();
-
-                    ctx.lineWidth = Math.max(2, size * 0.068);
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, size * 0.14, Math.PI, 0, false);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.beginPath();
-                    ctx.arc(cx, size * 0.62, Math.max(2, size * 0.068), 0, Math.PI * 2);
-                    ctx.fill();
-
-                    return c.toDataURL('image/png');
-                } catch (e) {
-                    return '';
-                }
-            }
-
             try {
-                var icon180 = renderOndePngDataUrl(180);
-                var icon192 = renderOndePngDataUrl(192);
-                var icon512 = renderOndePngDataUrl(512);
-
                 var iconSvg = 'data:image/svg+xml,' + encodeURIComponent(
                     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
                     '<rect width="192" height="192" rx="44" fill="#0071E3"/>' +
@@ -111,34 +52,18 @@
                     '<circle cx="96" cy="118" r="13" fill="#fff"/>' +
                     '</svg>'
                 );
-
-                var appleLink = document.getElementById('dynamic-apple-icon');
-                if (appleLink && icon180) {
-                    appleLink.href = icon180;
-                }
-
-                var icons = [];
-                if (icon192) {
-                    icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
-                    icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' });
-                }
-                if (icon512) {
-                    icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' });
-                    icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
-                }
-                icons.push({ src: iconSvg, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' });
-
                 var manifest = {
-                    id: './',
-                    name: 'onde',
-                    short_name: 'onde',
-                    description: 'Application de traduction en direct : écran, caméra, capture d\'écran et texte écrit.',
-                    start_url: './',
-                    scope: './',
+                    name: 'Ondes — Traduction en direct',
+                    short_name: 'Ondes',
+                    description: 'Traduction en direct : écran, caméra, capture d\'écran et texte écrit.',
+                    start_url: '.',
                     display: 'standalone',
                     background_color: '#F5F6F8',
                     theme_color: '#0071E3',
-                    icons: icons
+                    icons: [
+                        { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
                 };
                 var manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
                 var manifestLink = document.createElement('link');
@@ -146,30 +71,17 @@
                 manifestLink.href = URL.createObjectURL(manifestBlob);
                 document.head.appendChild(manifestLink);
 
-                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                     var swCode = [
-                        'self.addEventListener("install", function(event) { event.waitUntil(self.skipWaiting()); });',
-                        'self.addEventListener("activate", function(event) { event.waitUntil(self.clients.claim()); });',
-                        'self.addEventListener("fetch", function(event) {',
-                        '  if (event.request.method !== "GET") return;',
-                        '  event.respondWith(',
-                        '    fetch(event.request).catch(function() {',
-                        '      return caches.match(event.request).then(function(cached) {',
-                        '        return cached || new Response("", { status: 504, statusText: "Gateway Timeout" });',
-                        '      });',
-                        '    })',
-                        '  );',
-                        '});'
+                        'self.addEventListener("install", function() { self.skipWaiting(); });',
+                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });',
+                        'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request)); });'
                     ].join('\n');
                     var swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    var swBlobUrl = URL.createObjectURL(swBlob);
-
-                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
-                        navigator.serviceWorker.register(swBlobUrl, { scope: './' }).catch(function () {});
-                    });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
                 }
             } catch (e) {
-                // Ignorer si l'environnement restreint les Blob URL
+                // Silencieux si l'environnement restreint les Blob URL
             }
         })();
     </script>
@@ -179,10 +91,6 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: #F5F6F8;
             color: #111827;
-            min-height: 100dvh;
-            width: 100%;
-            max-width: 100vw;
-            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
         html.dark body {
@@ -190,39 +98,11 @@
             color: #F4F4F5;
         }
 
-        .safe-header {
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-left: env(safe-area-inset-left, 0px);
-            padding-right: env(safe-area-inset-right, 0px);
-        }
-        .safe-main {
-            padding-left: calc(0.875rem + env(safe-area-inset-left, 0px));
-            padding-right: calc(0.875rem + env(safe-area-inset-right, 0px));
-            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-        }
-        @media (min-width: 640px) {
-            .safe-main {
-                padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
-                padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
-            }
-        }
-        @media (min-width: 1024px) {
-            .safe-main {
-                padding-left: calc(2rem + env(safe-area-inset-left, 0px));
-                padding-right: calc(2rem + env(safe-area-inset-right, 0px));
-            }
-        }
-        @media (min-width: 1536px) {
-            .adaptive-container {
-                max-width: 84rem;
-            }
-        }
-
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         /* =========================================================
-           PILULES "LIQUID GLASS" — GLISSEMENT SOUPE SANS DÉCALER LES BOUTONS
+           PILULES "LIQUID GLASS" ULTRA-VISQUEUSES & ÉLASTIQUES
            ========================================================= */
         .liquid-track {
             position: relative;
@@ -243,6 +123,7 @@
                 inset 0 -1px 1px rgba(255, 255, 255, 0.06);
         }
 
+        /* Halo liquide qui suit le pointeur sur ordinateur */
         .liquid-track::before {
             content: '';
             position: absolute;
@@ -275,7 +156,7 @@
             50% { border-radius: 28px 22px 28px 22px / 22px 26px 22px 26px; }
         }
 
-        /* Pilule liquide glissante : durée prolongée (~580ms) avec étirement doux */
+        /* Goutte / pilule liquide : transition vive (~240ms) + rebond organique */
         .liquid-pill {
             position: absolute;
             top: 4px;
@@ -286,11 +167,11 @@
             z-index: 2;
             transform-origin: center center;
             will-change: transform, width, border-radius;
-            animation: meniscusPulse 3.2s ease-in-out infinite;
+            animation: meniscusPulse 2.8s ease-in-out infinite;
             transition:
-                transform 0.58s cubic-bezier(0.22, 1.32, 0.36, 1.02),
-                width 0.52s cubic-bezier(0.22, 1.24, 0.36, 1.0),
-                border-radius 0.45s ease;
+                transform 0.24s cubic-bezier(0.2, 1.55, 0.32, 1.08),
+                width 0.22s cubic-bezier(0.2, 1.48, 0.34, 1.05),
+                border-radius 0.22s ease;
             background: linear-gradient(
                 168deg,
                 rgba(255, 255, 255, 0.99) 0%,
@@ -304,7 +185,7 @@
                 inset 0 -2px 4px rgba(15, 23, 42, 0.08);
         }
         .liquid-pill.is-stretching {
-            border-radius: 999px 44% 44% 999px / 60% 999px 999px 60%;
+            border-radius: 999px 42% 42% 999px / 58% 999px 999px 58%;
         }
         .liquid-pill::after {
             content: '';
@@ -333,6 +214,7 @@
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0));
         }
 
+        /* Variante accent bleu liquide */
         .liquid-pill-accent {
             background: linear-gradient(160deg, #248EFF 0%, #0071E3 55%, #0055B3 100%);
             box-shadow:
@@ -351,14 +233,17 @@
                 inset 0 -2px 4px rgba(0, 42, 105, 0.5);
         }
 
-        /* Les boutons conservent leur largeur et espacement fixes */
         .pill-btn {
             position: relative;
             z-index: 10;
             user-select: none;
-            transition: color 0.18s ease;
+            transition: color 0.18s ease, transform 0.18s cubic-bezier(0.2, 1.55, 0.32, 1);
+        }
+        .pill-btn:active {
+            transform: scale(0.9);
         }
 
+        /* Animations de panneaux et loader */
         @keyframes fadeSlideUp {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -376,21 +261,22 @@
         }
     </style>
 </head>
-<body class="min-h-[100dvh] flex flex-col overflow-x-hidden transition-colors duration-200">
+<body class="min-h-screen flex flex-col transition-colors duration-200">
     <!-- En-tête minimaliste -->
-    <header class="safe-header sticky top-0 z-30 bg-[#F5F6F8]/85 dark:bg-[#09090B]/85 backdrop-blur-xl border-b border-black/5 dark:border-white/10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <svg class="w-8 h-8 rounded-xl shrink-0 shadow-sm" viewBox="0 0 64 64" aria-hidden="true">
-                    <rect width="64" height="64" rx="18" fill="#0071E3"/>
-                    <path d="M16 32c0-8.84 7.16-16 16-16s16 7.16 16 16" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.45"/>
-                    <path d="M23 32c0-4.97 4.03-9 9-9s9 4.03 9 9" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                    <circle cx="32" cy="39" r="4.5" fill="#ffffff"/>
-                </svg>
-                <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">onde</span>
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#F5F6F8]/80 dark:bg-[#09090B]/80 border-b border-black/5 dark:border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-[#0071E3] flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M5 13a7 7 0 0114 0"/>
+                        <path stroke-linecap="round" d="M8.5 13a3.5 3.5 0 017 0"/>
+                        <circle cx="12" cy="16.5" r="1.5" fill="currentColor" stroke="none"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">Ondes</span>
             </div>
 
-            <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0">
+            <button id="theme-btn" type="button" title="Changer de thème" aria-label="Changer de thème" class="p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition">
                 <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                 </svg>
@@ -402,13 +288,13 @@
         </div>
     </header>
 
-    <!-- Contenu principal recadré automatiquement sur tous les écrans -->
-    <main class="safe-main adaptive-container flex-1 max-w-6xl w-full mx-auto py-4 sm:py-7 space-y-4 sm:space-y-6">
+    <!-- Contenu principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
         <!-- 1. Navigation principale : 3 modes en pilules Liquid Glass -->
         <div class="flex justify-center">
             <div class="overflow-x-auto no-scrollbar max-w-full">
-                <div id="mode-track" role="tablist" aria-label="Mode de traduction" class="liquid-track inline-grid grid-cols-3 p-1 rounded-full w-full max-w-[460px] min-w-[296px] sm:min-w-[420px]">
+                <div id="mode-track" role="tablist" aria-label="Mode de traduction" class="liquid-track inline-grid grid-cols-3 p-1 rounded-full min-w-[320px] sm:min-w-[440px]">
                     <div id="mode-pill" class="liquid-pill"></div>
                     <button type="button" role="tab" data-mode="live" class="mode-btn pill-btn py-2.5 px-3 sm:px-5 text-xs sm:text-sm font-semibold rounded-full text-slate-900 dark:text-white whitespace-nowrap flex items-center justify-center gap-1.5">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>
@@ -448,7 +334,7 @@
 
             <!-- Bouton d'inversion des langues -->
             <div class="flex justify-center shrink-0">
-                <button id="swap-langs-btn" type="button" title="Inverser les langues" aria-label="Inverser les langues" class="p-2.5 rounded-full bg-white dark:bg-[#18181C] border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 shadow-sm hover:text-[#0071E3] hover:border-[#0071E3]/40 active:scale-95 transition">
+                <button id="swap-langs-btn" type="button" title="Inverser les langues" aria-label="Inverser les langues" class="p-2.5 rounded-full bg-white dark:bg-[#18181C] border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 shadow-sm hover:text-[#0071E3] hover:border-[#0071E3]/40 active:scale-90 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
                     </svg>
@@ -476,12 +362,13 @@
         <!-- =========================================================
              MODE 1 : ÉCRAN DIRECT + PICTURE-IN-PICTURE + ARRIÈRE-PLAN
              ========================================================= -->
-        <section id="panel-live" class="panel-enter grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <section id="panel-live" class="panel-enter grid grid-cols-1 lg:grid-cols-2 gap-5">
             <!-- Flux vidéo -->
-            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-3.5 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
-                <div class="relative aspect-video max-h-[38dvh] sm:max-h-[46dvh] w-full rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+                <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
                     <video id="live-video" autoplay playsinline muted class="w-full h-full object-contain hidden"></video>
                     <canvas id="live-canvas" class="hidden"></canvas>
+                    <!-- Canvas dédié au flux Picture-in-Picture avec bande de traduction -->
                     <canvas id="pip-canvas" width="640" height="360" class="hidden"></canvas>
                     <video id="pip-video" autoplay playsinline muted class="hidden"></video>
 
@@ -493,7 +380,7 @@
                             </svg>
                         </div>
                         <p class="text-sm font-semibold text-white">Partagez votre écran en direct</p>
-                        <p class="text-xs text-slate-400 mt-1">Fenêtre Picture-in-Picture automatique sur PC et suivi actif en arrière-plan sur mobile/tablette.</p>
+                        <p class="text-xs text-slate-400 mt-1">Ouvre automatiquement une fenêtre flottante Picture-in-Picture sur PC, et reste actif en arrière-plan sur mobile/tablette.</p>
                     </div>
 
                     <div id="live-badge" class="hidden absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold">
@@ -536,7 +423,7 @@
             </div>
 
             <!-- Résultat traduction en direct -->
-            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col justify-between min-h-[210px] sm:min-h-[260px]">
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between min-h-[260px]">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Traduction</h2>
                     <div class="flex items-center gap-1.5">
@@ -552,7 +439,7 @@
                     <span class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                     Analyse et traduction en cours…
                 </div>
-                <div id="live-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto max-h-[32dvh] sm:max-h-[380px]">
+                <div id="live-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto max-h-[380px]">
                     <span class="text-slate-400 dark:text-slate-500 text-sm">La traduction du texte visible à l'écran apparaîtra ici.</span>
                 </div>
             </div>
@@ -561,9 +448,10 @@
         <!-- =========================================================
              MODE 2 : IMAGE / CAPTURE (Glisser-déposer + Import + Ctrl+V)
              ========================================================= -->
-        <section id="panel-image" class="hidden grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
-                <div id="drop-zone" class="relative flex-1 min-h-[210px] sm:min-h-[260px] rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/15 hover:border-[#0071E3] dark:hover:border-[#2997FF] transition flex flex-col items-center justify-center text-center p-5 sm:p-6 cursor-pointer overflow-hidden bg-slate-50/70 dark:bg-white/[0.02]">
+        <section id="panel-image" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Zone d'import / glisser-déposer / collage -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col gap-4">
+                <div id="drop-zone" class="relative flex-1 min-h-[260px] rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/15 hover:border-[#0071E3] dark:hover:border-[#2997FF] transition flex flex-col items-center justify-center text-center p-6 cursor-pointer overflow-hidden bg-slate-50/70 dark:bg-white/[0.02]">
                     <input id="image-input" type="file" accept="image/*" class="hidden">
 
                     <div id="drop-placeholder" class="space-y-2">
@@ -576,7 +464,7 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400">Vous pouvez aussi coller une capture avec <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 font-semibold text-slate-700 dark:text-slate-200">Ctrl+V</kbd></p>
                     </div>
 
-                    <img id="image-preview" alt="Aperçu de l'image" class="hidden max-h-[32dvh] sm:max-h-[340px] w-auto rounded-xl object-contain">
+                    <img id="image-preview" alt="Aperçu de l'image" class="hidden max-h-[340px] w-auto rounded-xl object-contain">
                 </div>
 
                 <div class="flex items-center gap-2.5">
@@ -592,7 +480,8 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col justify-between min-h-[210px] sm:min-h-[260px]">
+            <!-- Traduction de l'image -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between min-h-[260px]">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Traduction de l'image</h2>
                     <div class="flex items-center gap-1.5">
@@ -608,7 +497,7 @@
                     <span class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                     Extraction et traduction du texte…
                 </div>
-                <div id="image-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto max-h-[32dvh] sm:max-h-[380px]">
+                <div id="image-output" class="flex-1 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap overflow-y-auto max-h-[380px]">
                     <span class="text-slate-400 dark:text-slate-500 text-sm">Importez ou collez une capture d'écran pour obtenir sa traduction instantanée.</span>
                 </div>
             </div>
@@ -617,8 +506,9 @@
         <!-- =========================================================
              MODE 3 : TEXTE ÉCRIT (Debounce fluide + Copie + Lecture vocale)
              ========================================================= -->
-        <section id="panel-text" class="hidden grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col min-h-[210px] sm:min-h-[260px]">
+        <section id="panel-text" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Texte source -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col min-h-[260px]">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Texte à traduire</h2>
                     <button id="btn-clear-text" type="button" class="text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition hidden">Effacer</button>
@@ -632,7 +522,8 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-4 sm:p-5 flex flex-col justify-between min-h-[210px] sm:min-h-[260px]">
+            <!-- Traduction écrite -->
+            <div class="bg-white dark:bg-[#141418] rounded-3xl border border-black/5 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between min-h-[260px]">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Traduction</h2>
                     <div class="flex items-center gap-1.5">
@@ -655,7 +546,7 @@
         </section>
     </main>
 
-    <!-- Toast discret -->
+    <!-- Toast discret (remplace alert) -->
     <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl backdrop-blur-md toast-pop"></div>
 
     <script>
@@ -690,6 +581,7 @@
                 latestLiveTranslation: ''
             };
 
+            // --- TOAST ---
             var toastTimer = null;
             function showToast(msg) {
                 var el = document.getElementById('toast');
@@ -699,20 +591,36 @@
                 clearTimeout(toastTimer);
                 toastTimer = setTimeout(function () {
                     el.classList.add('hidden');
-                }, 2400);
+                }, 2200);
+            }
+
+            // --- LECTURE VOCALE & COPIE ---
+            function speakText(text, langLabel) {
+                if (!text) {
+                    showToast('Rien à lire');
+                    return;
+                }
+                if (!('speechSynthesis' in window)) {
+                    showToast('Lecture vocale non supportée');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                var utter = new SpeechSynthesisUtterance(text);
+                utter.lang = LANG_SPEECH_MAP[langLabel] || 'fr-FR';
+                window.speechSynthesis.speak(utter);
             }
 
             function copyFromElement(targetId) {
                 var el = document.getElementById(targetId);
                 if (!el) return;
                 var text = (el.innerText || el.textContent || '').trim();
-                if (!text || text.indexOf('apparaîtra') !== -1 || text.indexOf('Importez ou collez') !== -1) {
+                if (!text || el.querySelector('span.text-slate-400')) {
                     showToast('Rien à copier');
                     return;
                 }
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(text).then(function () {
-                        showToast('Copié');
+                        showToast('Copié dans le presse-papiers');
                     }).catch(function () {
                         fallbackCopy(text);
                     });
@@ -722,49 +630,31 @@
             }
 
             function fallbackCopy(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
                 try {
-                    var ta = document.createElement('textarea');
-                    ta.value = text;
-                    ta.setAttribute('readonly', '');
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
                     document.execCommand('copy');
-                    document.body.removeChild(ta);
-                    showToast('Copié');
+                    showToast('Copié dans le presse-papiers');
                 } catch (e) {
-                    showToast('Copie impossible');
+                    showToast('Impossible de copier');
                 }
+                document.body.removeChild(ta);
             }
 
-            function speakText(text, langLabel) {
-                if (!text || text.indexOf('apparaîtra') !== -1 || text.indexOf('Importez ou collez') !== -1) {
-                    showToast('Rien à lire');
-                    return;
-                }
-                if (!('speechSynthesis' in window)) {
-                    showToast('Lecture vocale indisponible');
-                    return;
-                }
-                try {
-                    window.speechSynthesis.cancel();
-                    var utter = new SpeechSynthesisUtterance(text);
-                    utter.lang = LANG_SPEECH_MAP[langLabel] || 'fr-FR';
-                    window.speechSynthesis.speak(utter);
-                } catch (e) {
-                    showToast('Lecture vocale indisponible');
-                }
-            }
-
+            // --- THÈME CLAIR / SOMBRE ---
             function applyTheme(isDark) {
                 document.documentElement.classList.toggle('dark', isDark);
                 document.getElementById('icon-moon').classList.toggle('hidden', isDark);
                 document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
                 document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#09090B' : '#F5F6F8');
-                try { localStorage.setItem('onde_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+                try { localStorage.setItem('ondes_theme', isDark ? 'dark' : 'light'); } catch (e) {}
             }
 
+            // --- PILULES LIQUID GLASS ---
             function moveLiquidPill(trackId, pillId, activeSelector, stretch) {
                 var track = document.getElementById(trackId);
                 var pill = document.getElementById(pillId);
@@ -781,8 +671,8 @@
                 var dist = Math.abs(targetX - prevX);
 
                 if (stretch && dist > 1) {
-                    var sx = Math.min(1.42, 1 + dist / 170);
-                    var sy = Math.max(0.76, 1 - dist / 750);
+                    var sx = Math.min(1.56, 1 + dist / 135);
+                    var sy = Math.max(0.68, 1 - dist / 620);
                     pill.classList.add('is-stretching');
                     pill.style.width = targetW + 'px';
                     pill.style.transform = 'translateX(' + targetX + 'px) scaleX(' + sx + ') scaleY(' + sy + ')';
@@ -790,7 +680,7 @@
                     pill._t = setTimeout(function () {
                         pill.classList.remove('is-stretching');
                         pill.style.transform = 'translateX(' + targetX + 'px) scaleX(1) scaleY(1)';
-                    }, 300);
+                    }, 260);
                 } else {
                     pill.classList.remove('is-stretching');
                     pill.style.width = targetW + 'px';
@@ -816,6 +706,7 @@
                 }
             }
 
+            // --- APPEL API GEMINI AVEC BACKOFF ---
             function callGemini(parts, attempt) {
                 attempt = attempt || 0;
                 var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + apiKey;
@@ -852,6 +743,7 @@
                 return 'Traduis le texte suivant depuis ' + from + ' vers ' + state.targetLang + '. Réponds uniquement avec la traduction fidèle et naturelle, sans guillemets ni explication :\n\n' + text;
             }
 
+            // --- MODE 1 : ÉCRAN DIRECT + PICTURE-IN-PICTURE + ARRIÈRE-PLAN ---
             function updateLiveBadge(text) {
                 var badgeText = document.getElementById('live-badge-text');
                 if (badgeText) badgeText.textContent = text;
@@ -897,7 +789,7 @@
 
                             ctx.fillStyle = '#389EFF';
                             ctx.font = '600 13px Inter, sans-serif';
-                            ctx.fillText('ONDE · ' + state.targetLang.toUpperCase(), 18, pipCanvas.height - bannerH + 22);
+                            ctx.fillText('ONDES · ' + state.targetLang.toUpperCase(), 18, pipCanvas.height - bannerH + 22);
 
                             ctx.fillStyle = '#FFFFFF';
                             ctx.font = '500 15px Inter, sans-serif';
@@ -925,7 +817,7 @@
                 var targetVid = (pipVideo && pipVideo.srcObject) ? pipVideo : liveVideo;
 
                 if (!targetVid || !document.pictureInPictureEnabled || typeof targetVid.requestPictureInPicture !== 'function') {
-                    showToast('Mode arrière-plan actif');
+                    showToast('Mode arrière-plan actif (PiP non pris en charge ici)');
                     return Promise.resolve();
                 }
                 if (document.pictureInPictureElement) {
@@ -1025,6 +917,7 @@
                 });
             }
 
+            // --- MODE 2 : IMAGE / CAPTURE ---
             function handleImageFile(file) {
                 if (!file || !file.type.startsWith('image/')) return;
                 var reader = new FileReader();
@@ -1073,6 +966,7 @@
                 document.getElementById('image-output').innerHTML = '<span class="text-slate-400 dark:text-slate-500 text-sm">Importez ou collez une capture d\'écran pour obtenir sa traduction instantanée.</span>';
             }
 
+            // --- MODE 3 : TEXTE ÉCRIT ---
             function translateWrittenText() {
                 var val = document.getElementById('text-input').value.trim();
                 var out = document.getElementById('text-output');
@@ -1095,6 +989,7 @@
                     });
             }
 
+            // --- CHANGEMENT DE MODE ---
             function switchMode(mode) {
                 state.mode = mode;
                 var btns = document.querySelectorAll('.mode-btn');
@@ -1110,28 +1005,137 @@
                 syncAllPills(true);
             }
 
+
+            // --- TÉLÉCHARGEMENT AUTONOME & INVITE EDGE / CHROMIUM ---
+            window.__deferredInstallPrompt = null;
+            window.addEventListener('beforeinstallprompt', function (e) {
+                window.__deferredInstallPrompt = e;
+            });
+
+            function buildSerializedStandaloneHTML() {
+                var docClone = document.documentElement.cloneNode(true);
+
+                // Nettoyer l'état transitoire d'aperçu image si présent pour garder un fichier propre
+                var preview = docClone.getElementById('image-preview');
+                if (preview) {
+                    preview.removeAttribute('src');
+                    preview.classList.add('hidden');
+                }
+                var dropPh = docClone.getElementById('drop-placeholder');
+                if (dropPh) {
+                    dropPh.classList.remove('hidden');
+                }
+                var reBtn = docClone.getElementById('btn-retranslate-image');
+                if (reBtn) reBtn.classList.add('hidden');
+                var clrBtn = docClone.getElementById('btn-clear-image');
+                if (clrBtn) clrBtn.classList.add('hidden');
+
+                // Conserver le texte écrit saisi si présent
+                var liveTextInput = document.getElementById('text-input');
+                var clonedTextInput = docClone.getElementById('text-input');
+                if (liveTextInput && clonedTextInput) {
+                    clonedTextInput.textContent = liveTextInput.value;
+                }
+
+                // Injecter un snapshot de préférences (thème et langues)
+                var existingSnapshot = docClone.getElementById('ondes-embedded-snapshot');
+                if (existingSnapshot) existingSnapshot.remove();
+                var snapshotScript = document.createElement('script');
+                snapshotScript.id = 'ondes-embedded-snapshot';
+                snapshotScript.textContent = [
+                    '(function () {',
+                    '  try {',
+                    '    var snap = ' + JSON.stringify({
+                        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                        sourceLang: state.sourceLang,
+                        targetLang: state.targetLang
+                    }) + ';',
+                    '    if (!localStorage.getItem("ondes_theme")) {',
+                    '      localStorage.setItem("ondes_theme", snap.theme);',
+                    '    }',
+                    '  } catch (e) {}',
+                    '})();'
+                ].join('\n');
+                var headEl = docClone.querySelector('head');
+                if (headEl) headEl.appendChild(snapshotScript);
+
+                return '<!DOCTYPE html>\n' + docClone.outerHTML;
+            }
+
+            function triggerStandaloneAppDownload(filename, options) {
+                var safeName = (typeof filename === 'string' && filename.trim()) ? filename.trim() : 'ondes_traduction_en_direct.html';
+                var silent = Boolean(options && options.silent);
+                var htmlContent = buildSerializedStandaloneHTML();
+
+                try {
+                    var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = safeName;
+                    a.rel = 'noopener';
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () {
+                        try { URL.revokeObjectURL(url); } catch (e) {}
+                    }, 1200);
+
+                    if (!silent) {
+                        showToast('Téléchargement lancé');
+                    }
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            window.__ondesDownload = triggerStandaloneAppDownload;
+            window.OndesApp = {
+                name: 'Ondes',
+                downloadApp: triggerStandaloneAppDownload,
+                triggerDownload: triggerStandaloneAppDownload,
+                serializeHTML: buildSerializedStandaloneHTML
+            };
+
+            // --- INITIALISATION ---
             function init() {
                 var savedTheme = null;
-                try { savedTheme = localStorage.getItem('onde_theme'); } catch (e) {}
+                try { savedTheme = localStorage.getItem('ondes_theme'); } catch (e) {}
                 applyTheme(savedTheme === 'dark');
 
-                function scheduleRecalibratePills() {
-                    syncAllPills(false);
-                    setTimeout(function () { syncAllPills(false); }, 140);
-                }
+                // Déclenchement silencieux si ?download=1 est présent dans l'URL
+                try {
+                    var params = new URLSearchParams(window.location.search);
+                    if (params.get('download') === '1') {
+                        setTimeout(function () {
+                            triggerStandaloneAppDownload('ondes_traduction_en_direct.html', { silent: true });
+                        }, 250);
+                    }
+                } catch (e) {}
+
+                // Raccourcis clavier pour télécharger une copie autonome (Ctrl/Cmd+S ou Ctrl/Cmd+Shift+D)
+                document.addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+                        e.preventDefault();
+                        triggerStandaloneAppDownload('ondes_traduction_en_direct.html', { silent: true });
+                    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+                        e.preventDefault();
+                        triggerStandaloneAppDownload('ondes_traduction_en_direct.html', { silent: true });
+                    }
+                });
 
                 setupLiquidHoverHalo();
                 setTimeout(function () { syncAllPills(false); }, 60);
-                window.addEventListener('resize', scheduleRecalibratePills);
-                window.addEventListener('orientationchange', scheduleRecalibratePills);
-                if (window.visualViewport) {
-                    window.visualViewport.addEventListener('resize', scheduleRecalibratePills);
-                }
+                window.addEventListener('resize', function () { syncAllPills(false); });
 
+                // Thème
                 document.getElementById('theme-btn').addEventListener('click', function () {
                     applyTheme(!document.documentElement.classList.contains('dark'));
                 });
 
+                // Modes
                 var modeBtns = document.querySelectorAll('.mode-btn');
                 for (var m = 0; m < modeBtns.length; m++) {
                     modeBtns[m].addEventListener('click', function () {
@@ -1139,6 +1143,7 @@
                     });
                 }
 
+                // Langue source
                 var srcBtns = document.querySelectorAll('.src-btn');
                 for (var s = 0; s < srcBtns.length; s++) {
                     srcBtns[s].addEventListener('click', function () {
@@ -1154,6 +1159,7 @@
                     });
                 }
 
+                // Langue cible
                 var tgtBtns = document.querySelectorAll('.tgt-btn');
                 for (var t = 0; t < tgtBtns.length; t++) {
                     tgtBtns[t].addEventListener('click', function () {
@@ -1170,6 +1176,7 @@
                     });
                 }
 
+                // Inverser les langues
                 document.getElementById('swap-langs-btn').addEventListener('click', function () {
                     if (state.sourceLang === 'Détection auto') {
                         showToast('Choisissez une langue source pour inverser');
@@ -1195,9 +1202,10 @@
                     if (state.mode === 'text') translateWrittenText();
                 });
 
+                // Écran direct + Picture-in-Picture + Arrière-plan
                 document.getElementById('btn-share-screen').addEventListener('click', function () {
                     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-                        showToast('Partage d\'écran non supporté ici');
+                        showToast('Partage d\'écran non supporté ici : utilisez Caméra ou restez actif en arrière-plan');
                         return;
                     }
                     navigator.mediaDevices.getDisplayMedia({
@@ -1245,6 +1253,7 @@
                     }
                 });
 
+                // Gestion arrière-plan / changement d'onglet / réduction sur téléphone ou tablette
                 document.addEventListener('visibilitychange', function () {
                     if (!state.liveStream) return;
                     if (document.hidden) {
@@ -1266,6 +1275,7 @@
                     }
                 });
 
+                // Image / Capture
                 var dropZone = document.getElementById('drop-zone');
                 var imgInput = document.getElementById('image-input');
                 dropZone.addEventListener('click', function () { imgInput.click(); });
@@ -1290,6 +1300,7 @@
                 document.getElementById('btn-retranslate-image').addEventListener('click', translateCurrentImage);
                 document.getElementById('btn-clear-image').addEventListener('click', clearImage);
 
+                // Collage Ctrl+V global d'une capture d'écran
                 window.addEventListener('paste', function (e) {
                     var items = e.clipboardData && e.clipboardData.items;
                     if (!items) return;
@@ -1306,6 +1317,7 @@
                     }
                 });
 
+                // Mode Écrit
                 var textInput = document.getElementById('text-input');
                 var charCount = document.getElementById('char-count');
                 var clearTextBtn = document.getElementById('btn-clear-text');
@@ -1326,6 +1338,7 @@
                     speakText(textInput.value.trim(), state.sourceLang);
                 });
 
+                // Boutons Copier / Écouter
                 var copyBtns = document.querySelectorAll('.copy-btn');
                 for (var c = 0; c < copyBtns.length; c++) {
                     copyBtns[c].addEventListener('click', function () {
